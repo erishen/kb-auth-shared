@@ -16,7 +16,7 @@ on:
   pull_request:
 
 env:
-  LUME_VERSION: v0.11.0
+  LUME_VERSION: v0.15.3
 
 jobs:
   engine:
