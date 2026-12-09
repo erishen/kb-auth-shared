@@ -218,3 +218,15 @@ monorepo）→ `.tools/bin/lume`（`make bootstrap` 下载）。不再硬编码 
 
 - 集中鉴权接入步骤 / 进度 / 代码-vs-线上对照：见 **kb-auth 仓库**（`../kb-auth`）
 - 各消费站点自己的引擎与数据：见对应站点仓库
+
+## 容器认证引导（消费方 entrypoint 共用）
+
+`docker/auth-bootstrap.sh` 是 Basic Auth 引导的唯一实现，math / chinese / history /
+medical-stats 的 entrypoint 都 `source` 它，各自只保留业务策略（哪些路径公开、账号来源
+优先级）。它只定义函数、无副作用：
+
+- `auth_central_prelude` — 注入了 `HTPASSWD_FILE` 却读不到时直接 exit 1，绝不回落本地生成；
+- `auth_hash_line USER PASS` — 有 openssl 走 `passwd -6`，scratch 走 `busybox cryptpw -m sha512`；
+- `auth_random_password FILE` — 首次生成后持久化（0600），日志只报路径、不回显密码；
+- `auth_realm_init DIR` — realm 计数首次创建后不再重置（重启重置会让 /logout 后的旧凭据复活）；
+- `auth_warn_weak_password PASS` — 统一的「少于 12 字符」弱口令告警。

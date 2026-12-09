@@ -255,3 +255,19 @@ path, so a bare clone works.
 
 - Centralized-auth onboarding steps / progress / code-vs-prod mapping: **kb-auth repo** (`../kb-auth`)
 - Each consumer site's own engine and data: see that site's repository
+
+## Docker auth bootstrap (consumer entrypoints)
+
+`docker/auth-bootstrap.sh` is the single implementation of Basic-Auth bootstrapping for all
+consumer sites (math / chinese / history / medical-stats). Entrypoints `source` it and keep
+only their own policy (which paths are public, which account sources apply). It defines,
+without side effects:
+
+- `auth_central_prelude` — if `HTPASSWD_FILE` is injected but unreadable, exit 1 instead of
+  silently falling back to local generation;
+- `auth_hash_line USER PASS` — SHA-512 `$6$` via `openssl passwd -6` when available, else
+  `busybox cryptpw -m sha512` (scratch images);
+- `auth_random_password FILE` — generate once, persist 0600, never echo the value;
+- `auth_realm_init DIR` — create the realm counter if missing and never reset it (a reset on
+  restart would resurrect cached Basic-Auth credentials after logout);
+- `auth_warn_weak_password PASS` — the single "shorter than 12 chars" warning.
