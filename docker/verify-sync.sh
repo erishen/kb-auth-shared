@@ -22,7 +22,8 @@ sha_of_file() {
 }
 
 if [ "$#" -eq 0 ]; then
-  set -- math:latest=/shared chinese:latest=/app/shared history:latest=/app/shared medical-stats:latest=/shared
+  set -- math:latest=/shared chinese:latest=/app/shared history:latest=/app/shared \
+         medical-stats:latest=/shared kb-admin:latest=/app/shared kb-abac:latest=/app/shared
 fi
 
 HOST_SHA="$(sha_of_file "$KNOW/shared/abac.lume")"
@@ -39,6 +40,15 @@ for spec in "$@"; do
   img_sha="$(docker run --rm --entrypoint /bin/busybox "$img" sha256sum "$base/abac.lume" 2>/dev/null | cut -d' ' -f1)"
   if [ -z "$img_sha" ]; then
     img_sha="$(docker run --rm --entrypoint /bin/sh "$img" -c "sha256sum $base/abac.lume" 2>/dev/null | cut -d' ' -f1)"
+  fi
+  if [ -z "$img_sha" ]; then
+    # kb-abac / kb-admin 是纯 scratch（无 busybox/sh），用 docker cp 取文件到宿主再算。
+    tmpd="$(mktemp -d)"; cid="$(docker create "$img")"
+    if docker cp "$cid:$base/abac.lume" "$tmpd/abac.lume" >/dev/null 2>&1; then
+      img_sha="$(sha_of_file "$tmpd/abac.lume")"
+    fi
+    docker rm -f "$cid" >/dev/null 2>&1 || true
+    rm -rf "$tmpd"
   fi
   if [ "$img_sha" = "$HOST_SHA" ]; then
     echo "OK    $img  $base/abac.lume"

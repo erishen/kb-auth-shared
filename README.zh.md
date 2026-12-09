@@ -237,5 +237,6 @@ medical-stats 的 entrypoint 都 `source` 它，各自只保留业务策略（�
 
 - `docker/llm-gateway.sh` — `llm_gateway_normalize()` 把 `LLM_API_URL` 里的 loopback 主机
   改写成 `host.docker.internal`；entrypoint 调用它，compose 只做透传，换网关只改 `.env`。
-- `docker/verify-sync.sh` — 比对宿主 `shared/abac.lume` 与各站镜像内的 sha256
+- `docker/verify-sync.sh` — 比对宿主 `shared/abac.lume` 与各消费镜像（四站点 +
+  `kb-admin` + `kb-abac`，纯 scratch 无 shell 的走 `docker cp`）内的 sha256
   （`sh shared/docker/verify-sync.sh`）。输出 `DIFF` 说明镜像里是旧快照，必须重建。

@@ -280,5 +280,6 @@ Besides `auth-bootstrap.sh`, two more shared helpers live here:
   `LLM_API_URL` to `host.docker.internal`. Entrypoints call it, so compose only passes
   `LLM_API_URL` through and changing the gateway means editing `.env` alone.
 - `docker/verify-sync.sh` — compares the host `shared/abac.lume` sha256 with the copy inside
-  each site image (`sh shared/docker/verify-sync.sh`). `DIFF` means the image holds an old
+  each consuming image (four site images + `kb-admin` + `kb-abac`; the scratch ones are read
+  via `docker cp`) (`sh shared/docker/verify-sync.sh`). `DIFF` means the image holds an old
   snapshot and must be rebuilt.
