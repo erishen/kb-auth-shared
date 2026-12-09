@@ -271,3 +271,14 @@ without side effects:
 - `auth_realm_init DIR` — create the realm counter if missing and never reset it (a reset on
   restart would resurrect cached Basic-Auth credentials after logout);
 - `auth_warn_weak_password PASS` — the single "shorter than 12 chars" warning.
+
+## Docker runtime helpers (consumer entrypoints)
+
+Besides `auth-bootstrap.sh`, two more shared helpers live here:
+
+- `docker/llm-gateway.sh` — `llm_gateway_normalize()` rewrites loopback hosts in
+  `LLM_API_URL` to `host.docker.internal`. Entrypoints call it, so compose only passes
+  `LLM_API_URL` through and changing the gateway means editing `.env` alone.
+- `docker/verify-sync.sh` — compares the host `shared/abac.lume` sha256 with the copy inside
+  each site image (`sh shared/docker/verify-sync.sh`). `DIFF` means the image holds an old
+  snapshot and must be rebuilt.
