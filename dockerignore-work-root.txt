@@ -29,6 +29,8 @@ knowledge/math/*
 !knowledge/math/lib
 !knowledge/math/engine
 !knowledge/math/data
+# 真实名册（gitignored）不许进镜像：容器首启时 entrypoint 会回退到 .example。
+knowledge/math/data/accounts.json
 !knowledge/math/www
 !knowledge/math/.data
 !knowledge/math/docker
