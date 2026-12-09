@@ -87,11 +87,11 @@ knowledge/chinese/www
 knowledge/chinese/.data
 knowledge/chinese/logs
 
-# —— shared：只把三份引擎进镜像（chinese COPY knowledge/shared/、admin COPY shared/）。
-#    tools/ 是宿主 make test 的单测与夹具，别打进运行镜像。
-#    ⚠️ math 不走这里：它是 compose 的 ../shared:/shared:ro 运行期绑定，
-#    不受 dockerignore 影响（夹具会被只读挂进容器，无害但看得见）。
+# —— shared：四个站点镜像都只 COPY 三份引擎 + 两个 shell 助手（见各 Dockerfile），
+#    不再整目录 COPY，所以这里的排除项是双保险：tools/ 是宿主 make test 的单测与
+#    夹具、docs/README/Makefile 也不该进运行镜像。
 knowledge/shared/tools
+knowledge/shared/.github
 
 # —— 通用 ——
 **/.git
