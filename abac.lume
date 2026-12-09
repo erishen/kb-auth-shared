@@ -162,15 +162,26 @@ export func grant_of(rec) {
 //     中央无 + 本地有 → 丢弃（中央 htpasswd 没这账号，本来就登不进来）
 //     中央有 + 本地无 → _grant="central-only"，学段全 DENY，角色门槛照常
 //   中央表读不到 → null（认证开启时 fail-closed，绝不因读不到就放行）。
+// accounts_map() 每个请求都会调用；表读不到时若每次 print，日志会被淹没
+// （单测里 6 次调用就刷 6 行，真实流量下更糟）。用字典容器做「只报一次」的标志：
+// 模块级标量在 lume 里被函数赋值不会回写全局，字典内容会。
+let WARN_ONCE = { local: 0, central: 0 };
+
 export func accounts_map() {
   let local = local_layer();
   if (AUTHORITIES_DIR == "") {
-    if (local == null) { print("警告: 账号属性读不到（认证开启时一律 DENY）"); }
+    if (local == null && get(WARN_ONCE, "local", 0) == 0) {
+      put(WARN_ONCE, "local", 1);
+      print("警告: 账号属性读不到（认证开启时一律 DENY）—— 后续请求不再重复告警");
+    }
     return local;
   }
   let central = load_layer(AUTHORITIES_DIR);
   if (central == null) {
-    print("警告: 中央身份表读不到 AUTHORITIES_DIR=" + AUTHORITIES_DIR + "（认证开启时一律 DENY）");
+    if (get(WARN_ONCE, "central", 0) == 0) {
+      put(WARN_ONCE, "central", 1);
+      print("警告: 中央身份表读不到 AUTHORITIES_DIR=" + AUTHORITIES_DIR + "（认证开启时一律 DENY）—— 后续请求不再重复告警");
+    }
     return null;
   }
   let out = {};

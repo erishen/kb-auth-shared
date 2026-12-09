@@ -14,14 +14,25 @@
 // safe_json(...) { return j.safe_json(...); }` 做一层转发（或直接 import 本
 // 模块用 j.safe_json），保证全仓一份实现。
 
+// 同一份坏文件会被每个请求重新读一遍，逐次 print 会淹日志：按
+// 「label + 失败类型」只报第一次。字典容器在 lume 里才能跨调用保留状态
+// （模块级标量被函数赋值不会回写全局）。
+let WARNED = {};
+
+func warn_once(key, msg) {
+  if (get(WARNED, key, 0) == 1) { return; }
+  put(WARNED, key, 1);
+  print(msg);
+}
+
 export func safe_json(raw, label) {
   if (raw == null) {
-    print("警告: " + label + " 缺失或不可读，按空数据处理");
+    warn_once(label + "|missing", "警告: " + label + " 缺失或不可读，按空数据处理");
     return null;
   }
   let r = try(() => json(raw));
   if (get(r, "err", null) != null) {
-    print("警告: " + label + " 解析失败(内容损坏?)，按空数据处理");
+    warn_once(label + "|parse", "警告: " + label + " 解析失败(内容损坏?)，按空数据处理");
     return null;
   }
   return get(r, "ok", null);
