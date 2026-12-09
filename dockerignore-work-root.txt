@@ -84,11 +84,15 @@ knowledge/history/logs
 # 绝不把含 LLM/Auth 密钥的本机配置送进构建上下文
 knowledge/history/.env
 knowledge/history/.env.*
+# 真实名册不进镜像（entrypoint 回退 data/accounts.json.example，已实测）
+knowledge/history/data/accounts.json
 
 # —— chinese：同 history，前端容器内重编；www/.data/logs 不进 context ——
 knowledge/chinese/www
 knowledge/chinese/.data
 knowledge/chinese/logs
+# 真实名册不进镜像（entrypoint 回退 data/accounts.json.example）
+knowledge/chinese/data/accounts.json
 
 # —— shared：四个站点镜像都只 COPY 三份引擎 + 两个 shell 助手（见各 Dockerfile），
 #    不再整目录 COPY，所以这里的排除项是双保险：tools/ 是宿主 make test 的单测与
