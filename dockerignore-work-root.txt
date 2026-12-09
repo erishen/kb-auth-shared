@@ -27,6 +27,7 @@ knowledge/medical-stats
 knowledge/math/*
 !knowledge/math/server.lume
 !knowledge/math/lib
+!knowledge/math/engine
 !knowledge/math/data
 !knowledge/math/www
 !knowledge/math/.data
