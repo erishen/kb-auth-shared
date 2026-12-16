@@ -215,8 +215,15 @@ export func accounts_map() {
 
 // 当前登录账号（Basic Auth 关闭 → null）。req map 由 bridge.c 按请求解码
 // Authorization 头注入 "user" key。
+//
+// bridge.c 的契约（lume v0.13.0 起）：未登录时 req.user 是空串而不是 null
+// （"req.user is a STRING ... empty when signed out"）。ABAC 用 null 表示
+// 「认证关闭」，这里必须归一——否则空串会被当成未登记账号走 fail-closed，
+// 认证关闭时全站 403 / 列表为空（math/history/chinese/medical-stats 都踩过）。
 export func current_user(req) {
-  return get(req, "user", null);
+  let u = get(req, "user", null);
+  if (u == null || u == "") { return null; }
+  return u;
 }
 
 // 账号主体属性；未登记/认证关闭/数据缺失 → null。

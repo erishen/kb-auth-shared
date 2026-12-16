@@ -62,6 +62,15 @@ print("== ABAC_MODE=" + MODE + " central_mode=" + str(abac.central_mode()));
 // ---------------------------------------------------------------- 公共断言
 // 认证关闭 → 一律放行：本机 make dev 的前提，三种模式下都不该变。
 check("[common] 认证关闭 → PERMIT", dec(null, "stage", "read", "stage-b") == "PERMIT");
+// lume v0.13.0 起 bridge.c 对未登录请求注入空串（不是 null）；current_user
+// 必须归一成 null，否则「认证关闭」会被当成未登记账号 fail-closed。
+check("[common] current_user 空串 → null", abac.current_user({ user: "" }) == null);
+check("[common] current_user 缺 user key → null", abac.current_user({}) == null);
+check("[common] current_user 正常账号原样返回", abac.current_user({ user: "alice" }) == "alice");
+check("[common] 认证关闭（空串）→ PERMIT", dec(abac.current_user({ user: "" }), "stage", "read", "stage-b") == "PERMIT");
+if (MODE != "corrupt") {
+  check("[common] 认证关闭（空串）→ 学段不限制", abac.visible_stages(abac.current_user({ user: "" })) == null);
+}
 check("[common] 资源未知 → DENY", dec("admin", "nope", "read", "") == "DENY");
 check("[common] 动作不允许 → DENY", dec("admin", "stage", "manage", "") == "DENY");
 check("[common] role_level 未知角色 = 0", abac.role_level("hacker") == 0);

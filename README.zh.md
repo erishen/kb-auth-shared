@@ -69,6 +69,10 @@ decide(user, res, action, stage_id)          # 用 configure() 注入的资源�
 6. res == stageResource 且未授予该学段（含 central-only） → DENY
 ```
 
+`decide()` 的 `user` 由调用方传入，消费方统一走 `current_user(req)`。lume
+v0.13.0 起未登录请求的 `req.user` 是空串（不是 `null`），`current_user()` 会归一成
+`null`，所以第 1 步在 `make dev` 下仍然成立。
+
 第 4 步是本轮从「读不到 → 警告 → 放行」改成 fail-closed 的：账号文件损坏、被误删、
 或卷挂上但里面没文件时，旧逻辑等于全站放行。`user == null` 仍在第 1 步短路，
 `make dev` 体验不变。
